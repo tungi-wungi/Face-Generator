@@ -1,0 +1,7 @@
+It was really challenging to try to get displacement maps to work, it was particularly hard to wrap my head around how to store the pixels into an array.
+once I got that working it got a lot easier, I also experimented with using some images as a background.
+
+I really liked how pixelDensity() made the image looks so interesting, I can't wait to explore that further. (its what the X button changes).
+
+I have also made a guide for others on how to use the displacement map function
+

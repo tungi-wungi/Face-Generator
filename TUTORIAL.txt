@@ -1,0 +1,95 @@
+//Hello! this is hopefully a good explanation on how it works
+
+//first we start with this function, in this one we are just making a 2D perlin noise, for more info please check noise() on p5, I will explain it still tho
+
+//inputs 
+//nx = the width in pixels 
+//ny = the length in pixels
+//ns = the scale of the noise (how zoomed in it is)
+//z  = offset (if you want multiple noise maps just change this when making a new one so it is not identical)
+
+//basically this one creates a 2D array to keep the value of the noise of each pixel
+
+
+
+function makenoise(nx,ny,ns,z){
+  
+ grid = []
+  
+ for(y=0;y<ny;y++){
+   grid[y] = [];
+   for(x=0;x<nx;x++){
+     n = noise((x*ns)+z,(y*ns)+z)
+     grid[y][x]=n
+     
+   }
+  
+ }
+  return grid;
+}
+
+//idx() locates the pixel by inputting x,y coordinate of it
+
+function idx(x, y) {
+  return 4 * (x + y * width);
+}
+
+
+
+
+
+//idx() finds where the pixel is stored in the array, each pixel stores 4 number, r,g,b,a. That's why we multiply it by 4.
+
+
+
+//this next function uses makenoise() as a map to displace the current canvas to make it all wonky
+
+//we are using the noise map to move a pixel that correlates to the noise on the same point by waht the noise is.
+
+//inputs
+//ns = noise scale (zoom, like the last one)
+//strength = how much a pixel is moved by
+//z = offset (same as last time)
+
+//we used what is called inverse mapping (calculating where the after pixel should be by retracing the steps to where it was on the source image)
+//loadPixels() loads the pixels of each canvas in order
+//src = pixels.slice() stores the pixels into an array named src (source)
+
+//now we will change the properties of every pixel
+//vx/vy is just adjusting the range of noise (0,1) to (-0.5,0.5) so the pixels can move in any way, not just +x,+y
+//sx/sy (from insde to out) moves the original x,y by -strength*vx/vy, this displaces the xy coordinate to the original postion, Math.min,Math.max, and Math.round is there to make sure the pixel is not outside the canvas and is not floating mid pixel, all pixels fall into a grid.
+
+
+
+
+
+function displaceCanvas(ns,strength,z){
+  
+  const noiseX = makenoise(width, height,ns,z)
+  const noiseY = makenoise(width,height,ns,z+1503)
+  
+  loadPixels()
+  const src = pixels.slice()
+  
+   for ( y = 0; y < height; y++) {
+    for ( x = 0; x < width; x++) {
+      vx = noiseX[y][x]-0.5
+      vy = noiseY[y][x]-0.5
+      
+      sx = Math.round(Math.max(0, Math.min(width - 1, x - strength * vx)))
+      sy = Math.round(Math.max(0, Math.min(height - 1, y - strength * vy)))
+      
+      source = idx(sx,sy)
+      displaced = idx(x,y)
+      
+      pixels[displaced+0] = src[source+0]
+      pixels[displaced+1] = src[source+1]
+      pixels[displaced+2] = src[source+2]
+      pixels[displaced+3] = src[source+3]
+      
+    }
+   }
+  
+  
+  updatePixels()
+}
